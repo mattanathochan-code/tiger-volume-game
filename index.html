@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#176b45">
+<meta name="description" content="เกมฝึกหาปริมาตรทรงสี่เหลี่ยมมุมฉาก สุ่ม 10 ข้อจากคลัง 30 ข้อ">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="tiger.svg" type="image/svg+xml">
+<title>เกมเสือน้อยนักคิด: ปริมาตรทรงสี่เหลี่ยม</title>
+<style>
+:root{--green:#176b45;--mint:#e8f7ed;--yellow:#ffdc69;--ink:#24352d;--red:#b83232}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#e8f7ed,#fff8dc);font-family:system-ui,-apple-system,"Noto Sans Thai",sans-serif;color:var(--ink);min-height:100vh}
+main{width:min(760px,100%);margin:auto;padding:18px 14px 32px}
+header{text-align:center;padding:12px 0 4px}h1{font-size:clamp(1.5rem,5vw,2.2rem);margin:8px 0;color:var(--green)}.sub{margin:0;color:#52665b}
+.panel{background:#fff;border-radius:24px;padding:20px;margin:14px 0;box-shadow:0 8px 24px #174d3020}
+.tigerline{display:flex;align-items:center;gap:14px}.tiger{width:112px;height:112px;flex:none}
+.speech{background:#fff4c7;border:2px solid #f0ca53;border-radius:18px;padding:12px 15px;font-size:1.12rem;font-weight:700;flex:1;min-height:64px;display:flex;align-items:center}
+button{border:0;border-radius:16px;background:var(--green);color:white;font:700 1.05rem inherit;font-size:1.05rem;font-weight:800;padding:13px 20px;cursor:pointer;box-shadow:0 4px 0 #0d4b2e}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 #0d4b2e}button.secondary{background:#64766b;box-shadow:0 4px 0 #435348}button:disabled{opacity:.45;cursor:not-allowed}
+.center{text-align:center}.stats{display:flex;justify-content:space-between;gap:10px;font-weight:800;color:var(--green);font-size:1.05rem}
+.progress{height:10px;background:#e8eee9;border-radius:99px;overflow:hidden;margin:12px 0}.bar{height:100%;width:0;background:#f4c542;transition:width .2s}
+.question{font-size:1.25rem;font-weight:800;text-align:center;margin:20px 0 12px}
+.diagram{display:flex;justify-content:center;align-items:center;min-height:135px}
+.prism{position:relative;width:150px;height:90px;margin:15px 0 22px;background:#a8dfbd;border:3px solid #176b45;transform:skewY(-18deg);border-radius:3px}
+.prism:before{content:"";position:absolute;left:17px;right:-3px;top:-23px;height:22px;background:#d3f0dc;border:3px solid #176b45;transform:skewX(-42deg);transform-origin:bottom}
+.prism:after{content:"";position:absolute;right:-23px;top:-12px;width:20px;height:90px;background:#78c494;border:3px solid #176b45;transform:skewY(-42deg);transform-origin:left}
+.dims{font-size:.95rem;color:#385b48;font-weight:700;text-align:center}
+.answerrow{display:flex;gap:9px;max-width:430px;margin:16px auto}
+input{min-width:0;flex:1;border:2px solid #b8cdbf;border-radius:14px;padding:13px;font-size:1.2rem;text-align:center}
+.unit{align-self:center;font-weight:800}
+.feedback{font-weight:800;text-align:center;min-height:30px;margin:12px 0;color:var(--green)}
+.hidden{display:none!important}.small{font-size:.92rem;color:#607267}
+footer{text-align:center;color:#607267;font-size:.85rem;padding:8px}
+@media(max-width:440px){.panel{padding:15px}.tiger{width:88px;height:88px}.speech{font-size:1rem}.answerrow{gap:6px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div style="font-size:2rem">📦 ✨ 🐯</div>
+  <h1>เกมเสือน้อยนักคิด</h1>
+  <p class="sub">การหาปริมาตรทรงสี่เหลี่ยมมุมฉาก</p>
+</header>
+
+<section class="panel" id="intro">
+ <div class="tigerline">
+  <img class="tiger" src="tiger.svg" alt="การ์ตูนเสือน้อย">
+  <div class="speech" id="introSpeech">สวัสดี! มาเล่นเกมหาปริมาตรกันเถอะ เก็บคะแนนให้ครบ 10 คะแนนนะ!</div>
+ </div>
+ <div class="center" style="margin-top:18px">
+  <p>สุ่มโจทย์ <b>10 ข้อ</b> จากคลังทั้งหมด 30 ข้อ</p>
+  <p>ตอบถูกข้อละ 1 คะแนน รวมเต็ม 10 คะแนน</p>
+  <p class="small">สูตร: ปริมาตร = กว้าง × ยาว × สูง</p>
+  <button id="startBtn">เริ่มเล่นเกม</button>
+ </div>
+</section>
+
+<section class="panel hidden" id="game">
+ <div class="stats"><span id="qCount">ข้อ 1 / 10</span><span id="score">คะแนน 0 / 10</span></div>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <div class="question" id="question"></div>
+ <div class="diagram"><div class="prism" aria-hidden="true"></div></div>
+ <div class="dims" id="dims"></div>
+ <div class="answerrow">
+  <input id="answer" type="number" inputmode="numeric" min="0" step="1" placeholder="คำตอบ" aria-label="คำตอบปริมาตร">
+  <span class="unit">ลบ.ซม.</span>
+ </div>
+ <div class="center"><button id="checkBtn">ตรวจคำตอบ</button></div>
+ <div class="feedback" id="feedback" aria-live="polite"></div>
+ <div class="tigerline">
+  <img class="tiger" src="tiger.svg" alt="เสือน้อยพูด">
+  <div class="speech" id="speech">เสือน้อยเป็นกำลังใจให้อยู่นะ!</div>
+ </div>
+ <div class="center" style="margin-top:16px"><button id="nextBtn" class="hidden">ข้อต่อไป</button></div>
+</section>
+
+<section class="panel hidden center" id="result">
+ <div class="tigerline">
+  <img class="tiger" src="tiger.svg" alt="เสือน้อยยินดีด้วย">
+  <div class="speech" id="resultSpeech">เยี่ยมมาก!</div>
+ </div>
+ <h2 id="finalScore"></h2>
+ <p id="resultText"></p>
+ <button id="againBtn">สุ่มชุดใหม่ 10 ข้อ</button>
+</section>
+<footer>ฝึกคิด ฝึกคูณ แล้วจะเก่งขึ้นทุกวัน 💚</footer>
+</main>
+<script>
+const bank = [
+[2,3,4],[5,2,3],[4,4,2],[6,3,2],[5,5,2],[7,2,3],[8,2,2],[3,3,5],[4,6,2],[9,2,2],
+[3,4,6],[5,3,4],[6,4,3],[7,3,4],[8,3,3],[2,8,5],[4,5,5],[6,5,2],[7,4,3],[9,3,4],
+[10,2,3],[5,6,4],[8,4,2],[3,7,5],[4,4,6],[6,6,3],[7,5,4],[8,5,3],[9,4,5],[10,3,4]
+];
+let questions=[],index=0,score=0,locked=false;
+const $=id=>document.getElementById(id);
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function start(){
+ questions=shuffle(bank).slice(0,10);index=0;score=0;locked=false;
+ $('intro').classList.add('hidden');$('result').classList.add('hidden');$('game').classList.remove('hidden');showQuestion();
+}
+function showQuestion(){
+ locked=false;const [w,l,h]=questions[index];
+ $('qCount').textContent=`ข้อ ${index+1} / 10`;$('score').textContent=`คะแนน ${score} / 10`;
+ $('bar').style.width=`${index*10}%`;
+ $('question').textContent='จงหาปริมาตรของทรงสี่เหลี่ยมมุมฉากนี้';
+ $('dims').textContent=`กว้าง ${w} ซม.  ×  ยาว ${l} ซม.  ×  สูง ${h} ซม.`;
+ $('answer').value='';$('answer').disabled=false;$('checkBtn').disabled=false;
+ $('feedback').textContent='';$('speech').textContent='ลองใช้สูตร กว้าง × ยาว × สูง นะ!';
+ $('nextBtn').classList.add('hidden');$('checkBtn').classList.remove('hidden');$('answer').focus();
+}
+function check(){
+ if(locked)return;const raw=$('answer').value;
+ if(raw.trim()===''){ $('feedback').textContent='กรุณาพิมพ์คำตอบก่อนนะ';return; }
+ const val=Number(raw),[w,l,h]=questions[index],correct=w*l*h;locked=true;
+ if(Number.isFinite(val)&&val===correct){score++;$('feedback').textContent='✓ ถูกต้อง! +1 คะแนน';$('speech').textContent='คุณเก่งจริงๆ! 🎉';}
+ else{$('feedback').textContent=`✗ ยังไม่ถูก คำตอบคือ ${correct} ลูกบาศก์เซนติเมตร`;$('speech').textContent=Math.random()<.5?'คุณต้องพยายามใหม่! สู้ ๆ นะ':'คุณพยายามกว่านี้อีกที! เสือน้อยเชียร์อยู่';}
+ $('score').textContent=`คะแนน ${score} / 10`;$('bar').style.width=`${(index+1)*10}%`;
+ $('answer').disabled=true;$('checkBtn').classList.add('hidden');$('nextBtn').classList.remove('hidden');
+ $('nextBtn').textContent=index===9?'ดูผลคะแนน':'ข้อต่อไป';
+}
+function next(){index++;if(index>=10){finish();}else showQuestion();}
+function finish(){
+ $('game').classList.add('hidden');$('result').classList.remove('hidden');
+ $('finalScore').textContent=`คุณได้ ${score} คะแนน จาก 10 คะแนน`;
+ $('resultSpeech').textContent=score===10?'สุดยอด! คุณเก่งจริงๆ! 🏆':score>=7?'เก่งมาก! ฝึกอีกนิดก็เต็มสิบแล้ว':'ไม่เป็นไรนะ ลองอีกครั้งแล้วจะเก่งขึ้น!';
+ $('resultText').textContent=score===10?'ยอดเยี่ยม ได้คะแนนเต็ม 10 คะแนน':`ตอบถูก ${score} ข้อ และตอบผิด ${10-score} ข้อ`;
+}
+$('startBtn').addEventListener('click',start);$('againBtn').addEventListener('click',start);
+$('checkBtn').addEventListener('click',check);$('nextBtn').addEventListener('click',next);
+$('answer').addEventListener('keydown',e=>{if(e.key==='Enter'){if(locked)next();else check();}});
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>

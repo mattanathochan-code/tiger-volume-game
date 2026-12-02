@@ -1,0 +1,19 @@
+{
+  "name": "เกมเสือน้อยนักคิด: ปริมาตรทรงสี่เหลี่ยม",
+  "short_name": "เสือน้อยปริมาตร",
+  "lang": "th",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#e8f7ed",
+  "theme_color": "#176b45",
+  "icons": [
+    {
+      "src": "tiger.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
